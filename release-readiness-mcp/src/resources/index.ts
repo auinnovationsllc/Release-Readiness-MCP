@@ -1,15 +1,20 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  DATADOG_SIGNALS_URI,
+  GITHUB_SIGNALS_URI,
+  JIRA_SIGNALS_URI,
+  PLAYWRIGHT_REPORT_URI,
+  QA_GATES_URI,
+  RELEASE_HISTORY_URI,
+} from "../constants/uris.js";
+import { getDatadogReleaseSignals } from "../connectors/datadogConnector.js";
 import { getGithubReleaseSignals } from "../connectors/githubConnector.js";
+import { getJiraReleaseSignals } from "../connectors/jiraConnector.js";
 import {
   loadPlaywrightReport,
   loadQaGates,
   loadReleaseHistory,
 } from "../connectors/playwrightReportConnector.js";
-
-const PLAYWRIGHT_REPORT_URI = "resource://playwright-report";
-const QA_GATES_URI = "resource://qa-gates";
-const RELEASE_HISTORY_URI = "resource://release-history";
-const GITHUB_SIGNALS_URI = "resource://github-release-signals";
 
 /**
  * MCP Resources expose read-only data that clients can attach to context.
@@ -87,6 +92,50 @@ export function registerResources(server: McpServer): void {
   );
 
   server.registerResource(
+    "jira-release-signals",
+    JIRA_SIGNALS_URI,
+    {
+      title: "Jira Release Signals",
+      description: "Open critical and high-priority Jira bugs for the configured project.",
+      mimeType: "application/json",
+    },
+    async () => {
+      const signals = await getJiraReleaseSignals();
+      return {
+        contents: [
+          {
+            uri: JIRA_SIGNALS_URI,
+            mimeType: "application/json",
+            text: JSON.stringify(signals, null, 2),
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerResource(
+    "datadog-release-signals",
+    DATADOG_SIGNALS_URI,
+    {
+      title: "Datadog Release Signals",
+      description: "Production error rate, SLO burn rate, and active incidents.",
+      mimeType: "application/json",
+    },
+    async () => {
+      const signals = await getDatadogReleaseSignals();
+      return {
+        contents: [
+          {
+            uri: DATADOG_SIGNALS_URI,
+            mimeType: "application/json",
+            text: JSON.stringify(signals, null, 2),
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerResource(
     "release-history",
     RELEASE_HISTORY_URI,
     {
@@ -108,10 +157,3 @@ export function registerResources(server: McpServer): void {
     }
   );
 }
-
-export {
-  GITHUB_SIGNALS_URI,
-  PLAYWRIGHT_REPORT_URI,
-  QA_GATES_URI,
-  RELEASE_HISTORY_URI,
-};

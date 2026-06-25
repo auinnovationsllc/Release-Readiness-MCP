@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAnalyzeReleaseReadiness } from "./analyzeReleaseReadiness.js";
+import { registerCheckDatadogReleaseSignals } from "./checkDatadogReleaseSignals.js";
 import { registerCheckGithubReleaseSignals } from "./checkGithubReleaseSignals.js";
+import { registerCheckJiraReleaseSignals } from "./checkJiraReleaseSignals.js";
 import { registerDetectFlakyTests } from "./detectFlakyTests.js";
 import { registerGenerateReleaseReport } from "./generateReleaseReport.js";
 import { registerReviewTestSuite } from "./reviewTestSuite.js";
@@ -14,4 +16,6 @@ export function registerTools(server: McpServer): void {
   registerReviewTestSuite(server);
   registerGenerateReleaseReport(server);
   registerCheckGithubReleaseSignals(server);
+  registerCheckJiraReleaseSignals(server);
+  registerCheckDatadogReleaseSignals(server);
 }

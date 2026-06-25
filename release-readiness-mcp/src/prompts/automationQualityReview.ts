@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DEFAULT_PLAYWRIGHT_PROJECT } from "../config/defaults.js";
 import { reviewTestSuite } from "../scoring/suiteQuality.js";
 import { loadQaGates } from "../connectors/playwrightReportConnector.js";
-import { QA_GATES_URI } from "../resources/index.js";
+import { QA_GATES_URI } from "../constants/uris.js";
 
 /**
  * MCP Prompt: automation_quality_review
@@ -21,7 +21,7 @@ export function registerAutomationQualityReview(server: McpServer): void {
           .string()
           .optional()
           .describe(
-            "Path to Playwright project. Defaults to PLAYWRIGHT_PROJECT_PATH or demo-playwright-app-tests."
+            "Path to Playwright project. Defaults to PLAYWRIGHT_PROJECT_PATH or demo-playwright-tests."
           ),
       },
     },

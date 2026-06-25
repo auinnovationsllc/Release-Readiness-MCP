@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "generatedAt": "2026-06-20T10:00:00Z",
+    "project": "demo-ecommerce-app",
+    "reportPath": "reports/playwright-report.json"
+  },
+  "summary": {
+    "total": 25,
+    "passed": 22,
+    "failed": 2,
+    "flaky": 1,
+    "skipped": 0,
+    "criticalFailed": 1,
+    "durationMs": 125000
+  },
+  "tests": [
+    {
+      "name": "login @smoke user can sign in with valid credentials",
+      "file": "sample-playwright-project/tests/login.spec.ts",
+      "status": "passed",
+      "critical": false,
+      "retries": 0,
+      "tags": ["smoke"]
+    },
+    {
+      "name": "checkout @smoke completes payment",
+      "file": "sample-playwright-project/tests/checkout.spec.ts",
+      "status": "failed",
+      "critical": true,
+      "retries": 0,
+      "error": "Expected payment confirmation but received timeout after 30s",
+      "tags": ["smoke", "critical"]
+    },
+    {
+      "name": "profile updates avatar image",
+      "file": "sample-playwright-project/tests/profile.spec.ts",
+      "status": "failed",
+      "critical": false,
+      "retries": 0,
+      "error": "Avatar upload button not found"
+    },
+    {
+      "name": "search returns product results",
+      "file": "sample-playwright-project/tests/search.spec.ts",
+      "status": "flaky",
+      "critical": false,
+      "retries": 2,
+      "error": "Intermittent empty results on first load",
+      "tags": ["regression"]
+    },
+    {
+      "name": "cart @smoke adds item to cart",
+      "file": "sample-playwright-project/tests/cart.spec.ts",
+      "status": "passed",
+      "critical": false,
+      "retries": 0,
+      "tags": ["smoke"]
+    }
+  ]
+}

@@ -1,11 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { loadPlaywrightReport, loadQaGates } from "../connectors/playwrightReportConnector.js";
-import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
 import {
+  GITHUB_SIGNALS_URI,
+  JIRA_SIGNALS_URI,
+  DATADOG_SIGNALS_URI,
   PLAYWRIGHT_REPORT_URI,
   QA_GATES_URI,
-} from "../resources/index.js";
+} from "../constants/uris.js";
+import { getExternalReleaseSignals } from "../connectors/externalSignals.js";
+import { loadPlaywrightReport, loadQaGates } from "../connectors/playwrightReportConnector.js";
+import { enrichWithExternalSignals } from "../scoring/releaseSignalEnrichment.js";
+import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
+import { formatExternalSignalsSummary } from "../utils/formatExternalSignals.js";
 
 /**
  * MCP Prompt: release_go_no_go_review
@@ -18,7 +24,7 @@ export function registerReleaseGoNoGoReview(server: McpServer): void {
     {
       title: "Release Go/No-Go Review",
       description:
-        "Analyze release readiness using Playwright report and QA gates, then provide an executive deployment recommendation.",
+        "Analyze release readiness using Playwright report, QA gates, and external signals, then provide an executive deployment recommendation.",
       argsSchema: {
         releaseVersion: z
           .string()
@@ -31,7 +37,11 @@ export function registerReleaseGoNoGoReview(server: McpServer): void {
         resolveFrom: "project",
       });
       const gates = await loadQaGates();
-      const readiness = calculateReleaseReadiness(report);
+      const externalSignals = await getExternalReleaseSignals();
+      const readiness = enrichWithExternalSignals(
+        calculateReleaseReadiness(report),
+        externalSignals
+      );
       const versionLabel = releaseVersion ?? "upcoming release";
 
       return {
@@ -46,6 +56,9 @@ export function registerReleaseGoNoGoReview(server: McpServer): void {
                 "Use the following data sources:",
                 `- Playwright Report (${PLAYWRIGHT_REPORT_URI})`,
                 `- QA Gates (${QA_GATES_URI})`,
+                `- GitHub Signals (${GITHUB_SIGNALS_URI})`,
+                `- Jira Signals (${JIRA_SIGNALS_URI})`,
+                `- Datadog Signals (${DATADOG_SIGNALS_URI})`,
                 "",
                 "Current readiness summary:",
                 `- Score: ${readiness.score}/100`,
@@ -53,6 +66,8 @@ export function registerReleaseGoNoGoReview(server: McpServer): void {
                 `- Critical failures: ${readiness.criticalFailureCount}`,
                 `- Failed tests: ${readiness.failedTestCount}`,
                 `- Flaky tests: ${readiness.flakyTestCount}`,
+                "",
+                formatExternalSignalsSummary(externalSignals),
                 "",
                 "QA Gates:",
                 gates,

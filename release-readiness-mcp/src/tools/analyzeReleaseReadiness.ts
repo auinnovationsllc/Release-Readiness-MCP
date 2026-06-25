@@ -1,10 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { DEFAULT_REPORT_PATH } from "../config/defaults.js";
-import { getGithubReleaseSignals } from "../connectors/githubConnector.js";
+import { getExternalReleaseSignals } from "../connectors/externalSignals.js";
 import { loadPlaywrightReportWithPath } from "../connectors/playwrightReportConnector.js";
-import { enrichWithGithubSignals } from "../scoring/githubEnrichment.js";
+import { enrichWithExternalSignals } from "../scoring/releaseSignalEnrichment.js";
 import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
+import { formatExternalSignalsSummary } from "../utils/formatExternalSignals.js";
 import { textError, textResult } from "../utils/formatToolResult.js";
 
 /**
@@ -34,10 +35,10 @@ export function registerAnalyzeReleaseReadiness(server: McpServer): void {
           requestedPath,
           { resolveFrom: "cwd" }
         );
-        const githubSignals = await getGithubReleaseSignals();
-        const result = enrichWithGithubSignals(
+        const externalSignals = await getExternalReleaseSignals();
+        const result = enrichWithExternalSignals(
           calculateReleaseReadiness(report),
-          githubSignals
+          externalSignals
         );
 
         const riskLines =
@@ -63,11 +64,7 @@ export function registerAnalyzeReleaseReadiness(server: McpServer): void {
             `Flaky tests: ${result.flakyTestCount}`,
             `Critical failures: ${result.criticalFailureCount}`,
             "",
-            "GitHub Signals:",
-            `  Source: ${githubSignals.source}`,
-            `  Open blocking issues: ${githubSignals.openBlockingIssues}`,
-            `  Recent deployment/CI failures: ${githubSignals.recentDeploymentFailures}`,
-            githubSignals.message ? `  Note: ${githubSignals.message}` : "",
+            formatExternalSignalsSummary(externalSignals),
             "",
             "Risks:",
             riskLines,

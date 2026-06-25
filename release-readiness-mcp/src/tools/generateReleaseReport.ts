@@ -4,12 +4,13 @@ import {
   DEFAULT_PLAYWRIGHT_PROJECT,
   DEFAULT_REPORT_PATH,
 } from "../config/defaults.js";
-import { getGithubReleaseSignals } from "../connectors/githubConnector.js";
+import { getExternalReleaseSignals } from "../connectors/externalSignals.js";
 import { loadPlaywrightReport } from "../connectors/playwrightReportConnector.js";
 import { detectFlakyTests } from "../scoring/flakyDetection.js";
-import { enrichWithGithubSignals } from "../scoring/githubEnrichment.js";
+import { enrichWithExternalSignals } from "../scoring/releaseSignalEnrichment.js";
 import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
 import { reviewTestSuite } from "../scoring/suiteQuality.js";
+import { formatExternalSignalsSummary } from "../utils/formatExternalSignals.js";
 import { textError, textResult } from "../utils/formatToolResult.js";
 
 /**
@@ -36,10 +37,10 @@ export function registerGenerateReleaseReport(server: McpServer): void {
     async ({ reportPath, projectPath }) => {
       try {
         const report = await loadPlaywrightReport(reportPath, { resolveFrom: "cwd" });
-        const githubSignals = await getGithubReleaseSignals();
-        const readiness = enrichWithGithubSignals(
+        const externalSignals = await getExternalReleaseSignals();
+        const readiness = enrichWithExternalSignals(
           calculateReleaseReadiness(report),
-          githubSignals
+          externalSignals
         );
         const flaky = detectFlakyTests(report);
         const suiteReview = await reviewTestSuite(projectPath);
@@ -83,10 +84,7 @@ export function registerGenerateReleaseReport(server: McpServer): void {
             "Top Risks:",
             topRisks || "  - None",
             "",
-            "GitHub Signals:",
-            `  Source: ${githubSignals.source}`,
-            `  Open blocking issues: ${githubSignals.openBlockingIssues}`,
-            `  Recent deployment/CI failures: ${githubSignals.recentDeploymentFailures}`,
+            formatExternalSignalsSummary(externalSignals),
             "",
             "Coverage Summary:",
             `  Total tests: ${report.summary.total}`,
@@ -94,6 +92,7 @@ export function registerGenerateReleaseReport(server: McpServer): void {
             `  Failed: ${report.summary.failed}`,
             `  Flaky: ${report.summary.flaky}`,
             `  Skipped: ${report.summary.skipped}`,
+            `  Flaky risk level: ${flaky.riskLevel}`,
             `  Automation quality score: ${suiteReview.qualityScore}/100`,
             "",
             "Failed Tests Summary:",

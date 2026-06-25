@@ -3,9 +3,9 @@
     "release-readiness": {
       "command": "node",
       "args": [
-        "/absolute/path/to/releas-readiness-mcp/dist/index.js"
+        "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/release-readiness-mcp/dist/index.js"
       ],
-      "cwd": "/absolute/path/to/your-playwright-project",
+      "cwd": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
       "env": {
         "GITHUB_TOKEN": "ghp_your_token_here",
         "GITHUB_OWNER": "your-github-username",
@@ -13,7 +13,14 @@
         "GITHUB_BLOCKING_LABEL": "release-blocker",
         "GITHUB_DEPLOY_ENVIRONMENT": "production",
         "GITHUB_DEPLOYMENT_LOOKBACK_DAYS": "7",
-        "PLAYWRIGHT_PROJECT_PATH": "/absolute/path/to/your-playwright-project",
+        "JIRA_BASE_URL": "https://your-org.atlassian.net",
+        "JIRA_EMAIL": "you@example.com",
+        "JIRA_API_TOKEN": "your-jira-token",
+        "JIRA_PROJECT_KEY": "PROJ",
+        "DATADOG_API_KEY": "your-datadog-api-key",
+        "DATADOG_APP_KEY": "your-datadog-app-key",
+        "DATADOG_SITE": "datadoghq.com",
+        "PLAYWRIGHT_PROJECT_PATH": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
         "PLAYWRIGHT_REPORT_PATH": "reports/playwright-report.json"
       }
     }

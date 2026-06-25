@@ -1,8 +1,16 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  DATADOG_SIGNALS_URI,
+  GITHUB_SIGNALS_URI,
+  JIRA_SIGNALS_URI,
+  PLAYWRIGHT_REPORT_URI,
+} from "../constants/uris.js";
+import { getExternalReleaseSignals } from "../connectors/externalSignals.js";
 import { loadPlaywrightReport } from "../connectors/playwrightReportConnector.js";
-import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
 import { detectFlakyTests } from "../scoring/flakyDetection.js";
-import { PLAYWRIGHT_REPORT_URI } from "../resources/index.js";
+import { enrichWithExternalSignals } from "../scoring/releaseSignalEnrichment.js";
+import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
+import { formatExternalSignalsSummary } from "../utils/formatExternalSignals.js";
 
 /**
  * MCP Prompt: qa_risk_assessment
@@ -14,13 +22,17 @@ export function registerQaRiskAssessment(server: McpServer): void {
     {
       title: "QA Risk Assessment",
       description:
-        "Identify highest release risks from test results and suggest mitigation actions.",
+        "Identify highest release risks from test results and external signals, then suggest mitigation actions.",
     },
     async () => {
       const report = await loadPlaywrightReport("reports/playwright-report.json", {
         resolveFrom: "project",
       });
-      const readiness = calculateReleaseReadiness(report);
+      const externalSignals = await getExternalReleaseSignals();
+      const readiness = enrichWithExternalSignals(
+        calculateReleaseReadiness(report),
+        externalSignals
+      );
       const flaky = detectFlakyTests(report);
 
       const riskTable = readiness.risks
@@ -39,11 +51,13 @@ export function registerQaRiskAssessment(server: McpServer): void {
               text: [
                 "Perform a QA risk assessment for the upcoming release.",
                 "",
-                `Data source: ${PLAYWRIGHT_REPORT_URI}`,
+                `Data sources: ${PLAYWRIGHT_REPORT_URI}, ${GITHUB_SIGNALS_URI}, ${JIRA_SIGNALS_URI}, ${DATADOG_SIGNALS_URI}`,
                 "",
                 "Release readiness:",
                 `- Score: ${readiness.score}/100 (${readiness.status})`,
                 `- Flaky risk level: ${flaky.riskLevel}`,
+                "",
+                formatExternalSignalsSummary(externalSignals),
                 "",
                 "Known risks:",
                 riskTable || "No risks identified.",

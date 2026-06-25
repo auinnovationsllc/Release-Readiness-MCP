@@ -8,7 +8,7 @@ import { registerTools } from "./tools/index.js";
  * Release Readiness MCP Server
  *
  * Demonstrates the three core MCP primitives:
- * - Tools:   executable actions (analyze, run tests, detect flaky, review suite, generate report)
+ * - Tools:   executable actions (analyze, run tests, detect flaky, review suite, generate report, check signals)
  * - Resources: read-only data exposed to clients (reports, QA gates, release history)
  * - Prompts: reusable conversation templates for structured LLM workflows
  */

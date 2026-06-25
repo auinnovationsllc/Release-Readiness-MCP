@@ -48,8 +48,8 @@ Generate release report
 | Capability | Location |
 |------------|----------|
 | Playwright automation (POM, fixtures, flaky/failing demos) | `demo-playwright-tests/` |
-| MCP Tools (analyze, detect flaky, review suite, report) | `release-readiness-mcp/src/tools/` |
-| MCP Resources (reports, QA gates, GitHub signals) | `release-readiness-mcp/src/resources/` |
+| MCP Tools (analyze, detect flaky, review suite, report, check signals) | `release-readiness-mcp/src/tools/` |
+| MCP Resources (reports, QA gates, GitHub/Jira/Datadog signals) | `release-readiness-mcp/src/resources/` |
 | MCP Prompts (Go/No-Go, risk assessment) | `release-readiness-mcp/src/prompts/` |
 | GitHub connector (blocking issues, CI failures) | `release-readiness-mcp/src/connectors/githubConnector.ts` |
 | Release scoring & QA gates | `release-readiness-mcp/src/scoring/` |

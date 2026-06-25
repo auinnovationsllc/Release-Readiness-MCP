@@ -38,6 +38,7 @@ Replace `/ABSOLUTE/PATH/TO/Release-Readiness-MCP` with your local clone path.
 
 - **`cwd`** must point at `demo-playwright-tests` so relative report paths resolve correctly.
 - **`GITHUB_TOKEN`** is optional — without it, GitHub signals fall back to mock data.
+- **Jira** and **Datadog** env vars are also optional — connectors fall back to mock data when unset.
 - Restart Cursor after changing `mcp.json`.
 
 ## Verify

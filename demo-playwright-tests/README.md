@@ -137,7 +137,7 @@ The MCP reads Playwright-style JSON output and evaluates pass/fail/skip/flaky si
 ## Project structure
 
 ```
-demo-playwright-app-tests/
+demo-playwright-tests/
 ├── data/
 │   └── users.json
 ├── fixtures/

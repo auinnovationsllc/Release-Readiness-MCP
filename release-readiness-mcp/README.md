@@ -39,25 +39,31 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 
 ---
 
-## MCP Tools (5)
+## MCP Tools (8)
 
 | Tool | Purpose |
 |------|---------|
 | `analyze_release_readiness` | Calculate release score (0–100), status, risks, and recommendation |
-| `run_playwright_tests` | Execute Playwright tests and generate latest report (mock) |
+| `run_playwright_tests` | Execute Playwright tests and generate latest JSON report |
 | `detect_flaky_tests` | Identify flaky tests, count, names, and risk level |
 | `review_test_suite` | Scan test files for quality violations (XPath, waitForTimeout, etc.) |
 | `generate_release_report` | Generate executive QA signoff report with Go/No-Go |
+| `check_github_release_signals` | Open release-blocker issues and recent CI/deployment failures |
+| `check_jira_release_signals` | Unresolved critical and high-priority Jira bugs |
+| `check_datadog_release_signals` | Production error rate, SLO burn, and active incidents |
 
 ---
 
-## MCP Resources (3)
+## MCP Resources (6)
 
 | URI | Source | Purpose |
 |-----|--------|---------|
 | `resource://playwright-report` | `reports/playwright-report.json` | Latest Playwright test results |
 | `resource://qa-gates` | `resources/qa-gates.md` | QA governance rules and release gates |
 | `resource://release-history` | `resources/release-history.json` | Historical release scores |
+| `resource://github-release-signals` | GitHub API | Blocking issues and CI failures |
+| `resource://jira-release-signals` | Jira API | Open critical/high bugs |
+| `resource://datadog-release-signals` | Datadog API | Error rate, SLO burn, incidents |
 
 ---
 
@@ -77,9 +83,10 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 release-readiness-mcp/
 ├── src/
 │   ├── index.ts                 # MCP server entrypoint
-│   ├── tools/                   # 5 MCP tools
-│   ├── resources/               # 3 MCP resources
+│   ├── tools/                   # 8 MCP tools
+│   ├── resources/               # 6 MCP resources
 │   ├── prompts/                 # 3 MCP prompts
+│   ├── constants/               # Shared MCP resource URIs
 │   ├── connectors/              # Data connectors (Playwright, GitHub, Jira, Datadog)
 │   ├── scoring/                 # Release scoring, flaky detection, suite quality
 │   ├── types/                   # TypeScript interfaces
@@ -127,10 +134,11 @@ QA gates are also evaluated (critical failures, smoke tests, flaky count, minimu
 npm install
 ```
 
-3. Build:
+3. Build and test:
 
 ```bash
 npm run build
+npm test
 ```
 
 ---
@@ -161,9 +169,13 @@ Add to `~/.cursor/mcp.json` or Claude Desktop config:
     "release-readiness": {
       "command": "node",
       "args": [
-        "/Users/oleksandrkebich/Desktop/MCP Servers/releas-readiness-mcp/dist/index.js"
+        "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/release-readiness-mcp/dist/index.js"
       ],
-      "cwd": "/Users/oleksandrkebich/Desktop/MCP Servers/demo-playwright-app-tests"
+      "cwd": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
+      "env": {
+        "PLAYWRIGHT_PROJECT_PATH": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
+        "PLAYWRIGHT_REPORT_PATH": "reports/playwright-report.json"
+      }
     }
   }
 }
@@ -210,7 +222,7 @@ Analyze release readiness with reportPath "reports/playwright-report.json"
 Absolute path (works regardless of `cwd`):
 
 ```text
-Analyze release readiness with reportPath "/Users/oleksandrkebich/Desktop/MCP Servers/demo-playwright-app-tests/reports/playwright-report.json"
+Analyze release readiness with reportPath "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests/reports/playwright-report.json"
 ```
 
 Bundled sample (only when `cwd` is the MCP server project and no path is passed):
@@ -230,7 +242,7 @@ Analyze release readiness with reportPath "reports/playwright-report.json"
 ```
 
 ```text
-Analyze release readiness with reportPath "/Users/oleksandrkebich/Desktop/MCP Servers/demo-playwright-app-tests/reports/playwright-report.json"
+Analyze release readiness with reportPath "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests/reports/playwright-report.json"
 ```
 
 ```text
@@ -259,22 +271,20 @@ Review automation quality against QA gates
 
 ---
 
-## Future Integrations (TODO)
-
-Placeholder connectors ready for real API wiring:
+## External Integrations
 
 | Connector | Env vars | Status |
 |-----------|----------|--------|
-| GitHub | `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO` | Mock |
-| Jira | `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Mock |
-| Datadog | (TODO: add env vars) | Mock |
-| Playwright execution | — | Mock (`run_playwright_tests`) |
+| GitHub | `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO` | Live API with mock fallback |
+| Jira | `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` | Live API with mock fallback |
+| Datadog | `DATADOG_API_KEY`, `DATADOG_APP_KEY`, `DATADOG_SITE` | Live API with mock fallback |
+| Playwright execution | `PLAYWRIGHT_PROJECT_PATH` | Real `npx playwright test` |
 
-Copy `.env.example` to `.env` when ready to connect real services.
+Copy `.env.example` to `.env` when connecting real services.
 
 Default Playwright paths are configured in `src/config/defaults.ts`:
 
-- `PLAYWRIGHT_PROJECT_PATH` → your Playwright test project (default: `demo-playwright-app-tests`)
+- `PLAYWRIGHT_PROJECT_PATH` → monorepo `demo-playwright-tests` (sibling of this package)
 - `PLAYWRIGHT_REPORT_PATH` → JSON report relative to `process.cwd()` (default: `reports/playwright-report.json`)
 
 ---

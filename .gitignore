@@ -4,12 +4,9 @@ node_modules/
 # Build output
 dist/
 
-# Playwright
-.playwright-browsers/
-test-results/
-playwright-report/
-reports/
-playwright/.cache/
+# Playwright generated output
+demo-playwright-tests/reports/
+demo-playwright-tests/test-results/
 
 # Environment & secrets
 .env
