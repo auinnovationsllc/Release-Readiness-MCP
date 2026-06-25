@@ -1,0 +1,17 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerAnalyzeReleaseReadiness } from "./analyzeReleaseReadiness.js";
+import { registerCheckGithubReleaseSignals } from "./checkGithubReleaseSignals.js";
+import { registerDetectFlakyTests } from "./detectFlakyTests.js";
+import { registerGenerateReleaseReport } from "./generateReleaseReport.js";
+import { registerReviewTestSuite } from "./reviewTestSuite.js";
+import { registerRunPlaywrightTests } from "./runPlaywrightTests.js";
+
+/** Registers all MCP tools with the server instance. */
+export function registerTools(server: McpServer): void {
+  registerAnalyzeReleaseReadiness(server);
+  registerRunPlaywrightTests(server);
+  registerDetectFlakyTests(server);
+  registerReviewTestSuite(server);
+  registerGenerateReleaseReport(server);
+  registerCheckGithubReleaseSignals(server);
+}

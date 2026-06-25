@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "release-readiness": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/release-readiness-mcp/dist/index.js"
+      ],
+      "cwd": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
+      "env": {
+        "GITHUB_TOKEN": "ghp_your_token_here",
+        "GITHUB_OWNER": "akebacil",
+        "GITHUB_REPO": "Release-Readiness-MCP",
+        "GITHUB_BLOCKING_LABEL": "release-blocker",
+        "GITHUB_DEPLOY_ENVIRONMENT": "production",
+        "GITHUB_DEPLOYMENT_LOOKBACK_DAYS": "7",
+        "PLAYWRIGHT_PROJECT_PATH": "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests",
+        "PLAYWRIGHT_REPORT_PATH": "reports/playwright-report.json"
+      }
+    }
+  }
+}

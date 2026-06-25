@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Playwright
+.playwright-browsers/
+test-results/
+playwright-report/
+reports/
+playwright/.cache/
+
+# Environment & secrets
+.env
+.env.local
+!.env.example
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Logs & coverage
+*.log
+coverage/
