@@ -105,7 +105,7 @@ export async function loadPlaywrightReportWithPath(
 
   // MCP servers must log to stderr — stdout is reserved for JSON-RPC.
   console.error(
-    `[release-readiness-mcp] loadPlaywrightReport requested="${reportPath}" resolved="${absolutePath}" cwd="${process.cwd()}"`
+    `[release-readiness-mcp] loadPlaywrightReport requested="${reportPath}" resolved="${absolutePath}" base="${resolveFrom === "cwd" ? "PLAYWRIGHT_PROJECT_PATH" : "projectRoot"}"`
   );
 
   await assertReportExists(absolutePath);

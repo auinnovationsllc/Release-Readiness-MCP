@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_PLAYWRIGHT_PROJECT } from "../config/defaults.js";
 
 /** Absolute path to the MCP server project root. */
 export const projectRoot = path.resolve(
@@ -12,7 +13,8 @@ export type PathResolveBase = "cwd" | "project";
 /**
  * Resolve a report or file path for MCP tools.
  * - Absolute paths are returned unchanged.
- * - Relative paths resolve from process.cwd() by default (tool behavior).
+ * - Relative paths resolve from PLAYWRIGHT_PROJECT_PATH (or monorepo default).
+ *   MCP clients such as Cursor may not honor mcp.json "cwd", so we avoid process.cwd().
  * - Use resolveFrom: "project" for bundled MCP server resources only.
  */
 export function resolveReportPath(
@@ -23,7 +25,7 @@ export function resolveReportPath(
     return path.normalize(reportPath);
   }
 
-  const base = resolveFrom === "cwd" ? process.cwd() : projectRoot;
+  const base = resolveFrom === "cwd" ? DEFAULT_PLAYWRIGHT_PROJECT : projectRoot;
   return path.resolve(base, reportPath);
 }
 

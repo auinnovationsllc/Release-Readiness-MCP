@@ -69,3 +69,13 @@ jobs:
 
       - name: Run MCP smoke test
         run: npm run smoke
+
+      - name: Build knowledge index
+        run: npm run index-knowledge
+
+      - name: Test knowledge search
+        run: npm run search-knowledge -- "release readiness score gate"
+
+      - name: Run release review agent
+        run: npm run agent:release-review -- --release-version ci-build
+        continue-on-error: true

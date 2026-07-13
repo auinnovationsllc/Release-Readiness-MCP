@@ -39,7 +39,7 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 
 ---
 
-## MCP Tools (8)
+## MCP Tools (10)
 
 | Tool | Purpose |
 |------|---------|
@@ -51,10 +51,12 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 | `check_github_release_signals` | Open release-blocker issues and recent CI/deployment failures |
 | `check_jira_release_signals` | Unresolved critical and high-priority Jira bugs |
 | `check_datadog_release_signals` | Production error rate, SLO burn, and active incidents |
+| `search_release_knowledge` | RAG search over runbooks, RCA notes, release history, and failures |
+| `run_release_review` | Multi-step AI agent: readiness + signals + RAG + Go/No-Go report |
 
 ---
 
-## MCP Resources (6)
+## MCP Resources (7)
 
 | URI | Source | Purpose |
 |-----|--------|---------|
@@ -64,6 +66,7 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 | `resource://github-release-signals` | GitHub API | Blocking issues and CI failures |
 | `resource://jira-release-signals` | Jira API | Open critical/high bugs |
 | `resource://datadog-release-signals` | Datadog API | Error rate, SLO burn, incidents |
+| `resource://release-knowledge-index` | `resources/knowledge-index.json` | RAG index metadata (chunk count, sources) |
 
 ---
 
@@ -83,9 +86,11 @@ Example: `release_go_no_go_review` injects the Playwright report + QA gates and 
 release-readiness-mcp/
 ├── src/
 │   ├── index.ts                 # MCP server entrypoint
-│   ├── tools/                   # 8 MCP tools
-│   ├── resources/               # 6 MCP resources
+│   ├── tools/                   # 10 MCP tools
+│   ├── resources/               # 7 MCP resources
 │   ├── prompts/                 # 3 MCP prompts
+│   ├── rag/                     # Local RAG indexing + retrieval
+│   ├── agent/                   # Multi-step release review orchestrator
 │   ├── constants/               # Shared MCP resource URIs
 │   ├── connectors/              # Data connectors (Playwright, GitHub, Jira, Datadog)
 │   ├── scoring/                 # Release scoring, flaky detection, suite quality
@@ -96,7 +101,11 @@ release-readiness-mcp/
 │   └── sample-report.json       # Legacy summary-only report
 ├── resources/
 │   ├── qa-gates.md              # QA governance rules
-│   └── release-history.json     # Historical release data
+│   ├── release-history.json     # Historical release data
+│   ├── knowledge/               # Runbooks and RCA notes for RAG
+│   └── knowledge-index.json     # Generated local embedding index
+├── unit-tests/                  # Vitest unit + integration tests (npm test)
+├── scripts/                     # CLI: smoke, index-knowledge, release-agent
 ├── src/config/defaults.ts       # Default Playwright project + report paths
 ├── .env.example
 ├── package.json
@@ -122,6 +131,63 @@ Status thresholds:
 - `< 75` → **FAIL**
 
 QA gates are also evaluated (critical failures, smoke tests, flaky count, minimum score).
+
+---
+
+## RAG Knowledge Layer
+
+The MCP server includes a **local RAG index** over QA runbooks, RCA notes, release history, QA gates, and Playwright failure patterns.
+
+| Command | Purpose |
+|---------|---------|
+| `npm run index-knowledge` | Build `resources/knowledge-index.json` |
+| `npm run search-knowledge -- "flaky inventory test"` | CLI search against the index |
+| `search_release_knowledge` | MCP tool for agent/chat retrieval |
+
+Embeddings use a local TF-IDF model (`local-tfidf-v1`) — no API keys required.
+
+Example in Cursor chat:
+
+```text
+Search release knowledge for "login banner failure"
+Analyze release readiness
+```
+
+Use RAG results to answer questions like: *"Have we seen this failure before?"*
+
+---
+
+## AI Release Review Agent (Phase 2)
+
+The `run_release_review` tool and CLI agent orchestrate the full release workflow:
+
+```text
+1. Optional: run Playwright tests
+2. Analyze release readiness
+3. Check GitHub/Jira/Datadog signals
+4. Review automation suite quality
+5. RAG search for each failed/flaky test
+6. Produce Go / No-Go report with next steps
+```
+
+CLI:
+
+```bash
+npm run agent:release-review
+npm run agent:release-review -- --release-version 1.4.0 --json
+```
+
+Cursor chat:
+
+```text
+Run release review for version 1.4.0
+```
+
+The agent reuses the same business logic as MCP tools and can run in CI via:
+
+```bash
+npm run agent:release-review -- --fail-below-score 75
+```
 
 ---
 
@@ -238,11 +304,15 @@ Analyze release readiness
 Try these in Cursor chat after connecting the MCP server:
 
 ```text
-Analyze release readiness with reportPath "reports/playwright-report.json"
+Analyze release readiness
 ```
 
 ```text
-Analyze release readiness with reportPath "/ABSOLUTE/PATH/TO/Release-Readiness-MCP/demo-playwright-tests/reports/playwright-report.json"
+Search release knowledge for "flaky inventory test"
+```
+
+```text
+Run release review for version 1.4.0
 ```
 
 ```text
@@ -297,8 +367,18 @@ This project demonstrates:
 - **QA Governance** — Release gates, scoring, and signoff workflows
 - **AI Operations** — Agent-ready structured outputs for LLM consumption
 - **Release Management** — Go/No-Go decisions with risk assessment
-- **Agentic AI** — Composable tools that agents can chain together
+- **Agentic AI** — Multi-step release review agent with RAG citations
+- **RAG** — Local knowledge retrieval over QA runbooks and release history
 - **Clean TypeScript** — Separation of concerns, Zod validation, beginner-friendly code
+
+---
+
+## Documentation
+
+- [MCP setup in Cursor](../docs/mcp-setup.md)
+- [Architecture overview](../docs/architecture.md)
+- [RAG & AI Agent guide](../docs/rag-and-agent.md)
+- [Testing guide (pre-push checklist)](../docs/testing-guide.md)
 
 ---
 

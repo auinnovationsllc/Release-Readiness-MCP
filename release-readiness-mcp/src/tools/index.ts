@@ -7,6 +7,8 @@ import { registerDetectFlakyTests } from "./detectFlakyTests.js";
 import { registerGenerateReleaseReport } from "./generateReleaseReport.js";
 import { registerReviewTestSuite } from "./reviewTestSuite.js";
 import { registerRunPlaywrightTests } from "./runPlaywrightTests.js";
+import { registerRunReleaseReview } from "./runReleaseReview.js";
+import { registerSearchReleaseKnowledge } from "./searchReleaseKnowledge.js";
 
 /** Registers all MCP tools with the server instance. */
 export function registerTools(server: McpServer): void {
@@ -18,4 +20,6 @@ export function registerTools(server: McpServer): void {
   registerCheckGithubReleaseSignals(server);
   registerCheckJiraReleaseSignals(server);
   registerCheckDatadogReleaseSignals(server);
+  registerSearchReleaseKnowledge(server);
+  registerRunReleaseReview(server);
 }

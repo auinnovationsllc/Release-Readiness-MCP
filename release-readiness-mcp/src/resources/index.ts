@@ -6,10 +6,15 @@ import {
   PLAYWRIGHT_REPORT_URI,
   QA_GATES_URI,
   RELEASE_HISTORY_URI,
+  RELEASE_KNOWLEDGE_URI,
 } from "../constants/uris.js";
 import { getDatadogReleaseSignals } from "../connectors/datadogConnector.js";
 import { getGithubReleaseSignals } from "../connectors/githubConnector.js";
 import { getJiraReleaseSignals } from "../connectors/jiraConnector.js";
+import {
+  ensureKnowledgeIndex,
+  getKnowledgeIndexMetadata,
+} from "../rag/indexKnowledge.js";
 import {
   loadPlaywrightReport,
   loadQaGates,
@@ -151,6 +156,31 @@ export function registerResources(server: McpServer): void {
             uri: RELEASE_HISTORY_URI,
             mimeType: "application/json",
             text: history,
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerResource(
+    "release-knowledge-index",
+    RELEASE_KNOWLEDGE_URI,
+    {
+      title: "Release Knowledge Index",
+      description:
+        "Metadata for the local RAG knowledge index used by search_release_knowledge.",
+      mimeType: "application/json",
+    },
+    async () => {
+      const index = await ensureKnowledgeIndex();
+      const metadata = getKnowledgeIndexMetadata(index);
+
+      return {
+        contents: [
+          {
+            uri: RELEASE_KNOWLEDGE_URI,
+            mimeType: "application/json",
+            text: JSON.stringify(metadata, null, 2),
           },
         ],
       };
