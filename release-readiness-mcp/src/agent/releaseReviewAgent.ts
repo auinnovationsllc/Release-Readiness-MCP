@@ -7,6 +7,7 @@ import { executePlaywrightTests } from "../connectors/playwrightRunner.js";
 import { loadPlaywrightReportWithPath } from "../connectors/playwrightReportConnector.js";
 import { ensureKnowledgeIndex } from "../rag/indexKnowledge.js";
 import { searchKnowledge } from "../rag/searchKnowledge.js";
+import type { KnowledgeIndex } from "../rag/types.js";
 import { detectFlakyTests } from "../scoring/flakyDetection.js";
 import { enrichWithExternalSignals } from "../scoring/releaseSignalEnrichment.js";
 import { calculateReleaseReadiness } from "../scoring/releaseScoring.js";
@@ -44,7 +45,7 @@ export async function runReleaseReviewAgent(
     ranPlaywrightTests = true;
   }
 
-  await ensureKnowledgeIndex();
+  const knowledgeIndex = await ensureKnowledgeIndex();
 
   const { report, resolvedPath } = await loadPlaywrightReportWithPath(
     reportPath,
@@ -59,7 +60,8 @@ export async function runReleaseReviewAgent(
   const suiteReview = await reviewTestSuite(projectPath);
   const knowledgeMatches = await searchKnowledgeForTests(
     getTestsForKnowledgeLookup(report.tests),
-    knowledgeSearchLimit
+    knowledgeSearchLimit,
+    knowledgeIndex
   );
 
   const goNoGo = decideGoNoGo(readiness);
@@ -84,13 +86,14 @@ export async function runReleaseReviewAgent(
 
 async function searchKnowledgeForTests(
   tests: ReturnType<typeof getTestsForKnowledgeLookup>,
-  limit: number
+  limit: number,
+  index: KnowledgeIndex
 ): Promise<TestKnowledgeMatch[]> {
   const matches: TestKnowledgeMatch[] = [];
 
   for (const test of tests) {
     const query = buildKnowledgeQuery(test);
-    const results = await searchKnowledge({ query, limit });
+    const results = await searchKnowledge({ query, limit, index });
     matches.push({
       testName: test.name,
       testStatus: test.status,
