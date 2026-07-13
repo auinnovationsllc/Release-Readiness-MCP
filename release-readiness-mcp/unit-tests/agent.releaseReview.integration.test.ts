@@ -2,6 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { runReleaseReviewAgent } from "../src/agent/releaseReviewAgent.js";
 import { buildKnowledgeIndex } from "../src/rag/indexKnowledge.js";
 
+/** Bundled sample report committed under release-readiness-mcp/reports (CI-safe). */
+const SAMPLE_REPORT_PATH =
+  "../release-readiness-mcp/reports/playwright-report.json";
+
 describe("runReleaseReviewAgent", () => {
   beforeAll(async () => {
     await buildKnowledgeIndex({
@@ -13,7 +17,7 @@ describe("runReleaseReviewAgent", () => {
   it("orchestrates readiness, external signals, suite review, and RAG matches", async () => {
     const result = await runReleaseReviewAgent({
       releaseVersion: "1.4.0",
-      reportPath: "reports/playwright-report.json",
+      reportPath: SAMPLE_REPORT_PATH,
       knowledgeSearchLimit: 2,
     });
 
